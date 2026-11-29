@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copy outside the repository to $CATALINA_BASE/conf/Catalina/localhost/PartyPlaylistQueue.xml.
+     Put mysql-connector-j-8.4.0.jar in $CATALINA_BASE/lib and restart Tomcat.
+     Replace credentials locally; XML-escape special characters in them. -->
+<Context>
+  <Resource name="jdbc/PartyMusicQueue" auth="Container" type="javax.sql.DataSource"
+    factory="org.apache.tomcat.dbcp.dbcp2.BasicDataSourceFactory"
+    driverClassName="com.mysql.cj.jdbc.Driver"
+    url="jdbc:mysql://127.0.0.1:3306/PartyMusicQueue?connectionTimeZone=UTC&amp;forceConnectionTimeZoneToSession=true&amp;preserveInstants=true&amp;characterEncoding=UTF-8"
+    username="partyqueue_app" password="REPLACE_LOCALLY"
+    initialSize="0" maxTotal="20" maxIdle="10" minIdle="0" maxWaitMillis="5000"
+    validationQuery="SELECT 1" validationQueryTimeout="3" testOnBorrow="true"
+    rollbackOnReturn="true" enableAutoCommitOnReturn="true" />
+</Context>

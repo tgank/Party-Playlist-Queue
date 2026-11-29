@@ -1,0 +1,10 @@
+<!-- PROPOSED addition to Kenzie's config/context.example.xml (Section 3, Tali).
+     Paste these three lines INSIDE <Context> in your LOCAL copy at
+     $CATALINA_BASE/conf/Catalina/localhost/PartyPlaylistQueue.xml, next to the
+     jdbc/PartyMusicQueue Resource. Never commit real values.
+     Values come from the Spotify Developer Dashboard. The redirect URI must match
+     the Dashboard exactly and use 127.0.0.1 (Spotify rejects "localhost"). -->
+<Environment name="spotify/clientId"     type="java.lang.String" value="REPLACE_LOCALLY" override="false"/>
+<Environment name="spotify/clientSecret" type="java.lang.String" value="REPLACE_LOCALLY" override="false"/>
+<Environment name="spotify/redirectUri"  type="java.lang.String"
+             value="http://127.0.0.1:8080/PartyPlaylistQueue/api/spotify/callback" override="false"/>
