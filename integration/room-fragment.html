@@ -1,0 +1,9 @@
+<!-- Merge into the team's existing room.html. Paths assume room.html at the web root. -->
+<link rel="stylesheet" href="css/queue.css">
+<section aria-labelledby="queue-heading">
+  <h2 id="queue-heading">Upcoming Queue</h2>
+  <p id="queue-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+  <ol id="upcoming-queue" class="queue-list"></ol>
+</section>
+<!-- If room.js already exists, merge the supplied queue code there; load it only once. -->
+<script src="js/room.js"></script>

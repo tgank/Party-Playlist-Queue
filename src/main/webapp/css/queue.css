@@ -1,0 +1,12 @@
+.queue-list { list-style: none; padding: 0; margin: 1rem 0; }
+.queue-row { display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; padding: 1rem; border-bottom: 1px solid #dcd8e6; border-radius: .5rem; }
+.queue-details { display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+.queue-details small { color: #595163; }
+.queue-row.is-upvoted { background: #eee7ff; }
+.queue-row button { flex-shrink: 0; border: 1px solid #6340a3; border-radius: .5rem;
+  background: white; color: #452078; padding: .6rem .85rem; cursor: pointer; }
+.queue-row button[aria-pressed="true"] { background: #583292; color: white; }
+.queue-row button:disabled { cursor: default; opacity: .65; }
+.queue-row button:focus-visible { outline: 3px solid #a55d00; outline-offset: 3px; }
+@media (max-width: 500px) { .queue-row { align-items: flex-start; flex-direction: column; } }
