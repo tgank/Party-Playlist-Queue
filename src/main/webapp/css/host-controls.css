@@ -1,0 +1,105 @@
+/* Host controls (member 7). Colors use variables so the global style.css owner can theme them. */
+
+.host-panel {
+  border: 1px solid var(--border, #d6d3e0);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  background: var(--surface, #fff);
+}
+
+.host-panel h2 {
+  font-size: 1rem;
+  margin: 0 0 12px;
+}
+
+.host-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.host-row label {
+  min-width: 140px;
+  font-size: 0.9rem;
+}
+
+.host-row input,
+.host-row select {
+  padding: 6px 8px;
+  border: 1px solid var(--border, #d6d3e0);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.host-row input { width: 80px; }
+
+.host-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border, #d6d3e0);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.host-btn.primary {
+  background: var(--primary, #6b4fd8);
+  border-color: var(--primary, #6b4fd8);
+  color: #fff;
+}
+
+.host-btn.danger { color: var(--danger, #b3261e); }
+.host-btn.small { padding: 4px 10px; font-size: 0.85rem; margin-left: 8px; }
+.host-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.host-btn:focus-visible { outline: 2px solid var(--primary, #6b4fd8); outline-offset: 2px; }
+
+.host-error {
+  color: var(--danger, #b3261e);
+  font-size: 0.9rem;
+  margin: 0;
+  min-height: 1.2em;
+}
+
+/* Full-page overlay when the host leaves (Detailed Design Figure 7). */
+.host-left-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 16, 40, 0.65);
+  z-index: 100;
+}
+
+.host-left-overlay[hidden],
+.host-panel[hidden],
+.host-btn[hidden] { display: none; }
+
+.host-left-box {
+  max-width: 420px;
+  width: 100%;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--text, #1c1830);
+  text-align: center;
+}
+
+.host-left-box h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.host-left-box p { margin: 0 0 16px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,5 +1,27 @@
-build/
+# Build output
 target/
+build/
 *.class
+*.war
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.metadata/
+bin/
+
+# macOS
 .DS_Store
-.env
+
+# Secrets: NEVER commit populated config (CONTRIBUTING.md)
+# Real Tomcat context files live outside the repo; these patterns catch accidental copies.
+config/*.xml
+!config/context.example.xml
+PartyPlaylistQueue.xml
+config.properties
+*.env
+.env*
