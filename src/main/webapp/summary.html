@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Summary | UpNext</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/summary.js" defer></script>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a class="brand" href="menu.html">UPNEXT</a>
+            <span id="account-status" class="nav-meta"></span>
+        </div>
+    </header>
+
+    <main id="main-content" class="page-container" tabindex="-1">
+
+        <div class="page-heading">
+            <h1 id="summary-title">Session summary</h1>
+            <p id="summary-description" class="page-description">
+                A look back at your time in the room.
+            </p>
+        </div>
+
+        <p id="loading-message" class="muted" role="status">
+            Loading session summary...
+        </p>
+
+        <div id="summary-message" role="alert" hidden></div>
+
+        <!-- Room statistics -->
+        <section id="room-totals"
+                 aria-labelledby="room-totals-heading"
+                 hidden>
+
+            <h2 id="room-totals-heading">Room totals</h2>
+
+            <div class="stat-grid">
+
+                <div class="stat-card">
+                    <span id="room-songs-played" class="stat-value">&mdash;</span>
+                    <span class="stat-label">Songs played</span>
+                </div>
+
+                <div class="stat-card">
+                    <span id="room-playback-minutes" class="stat-value">&mdash;</span>
+                    <span class="stat-label">Playback minutes</span>
+                </div>
+
+                <div class="stat-card">
+                    <span id="room-participants" class="stat-value">&mdash;</span>
+                    <span class="stat-label">Participants</span>
+                </div>
+
+                <div class="stat-card">
+                    <span id="room-votes" class="stat-value">&mdash;</span>
+                    <span class="stat-label">Upvotes</span>
+                </div>
+
+            </div>
+        </section>
+
+        <div id="summary-content" class="stack" hidden>
+            <div class="summary-grid">
+
+                <!-- Top voted songs -->
+                <section class="card" aria-labelledby="top-songs-heading">
+                    <h2 id="top-songs-heading">Top voted songs</h2>
+
+                    <ol id="top-songs-list" class="summary-list"></ol>
+
+                    <p id="top-songs-empty" class="empty-state" hidden>
+                        No voted songs yet.
+                    </p>
+                </section>
+
+                <!-- Personal statistics -->
+                <section class="card" aria-labelledby="personal-heading">
+                    <h2 id="personal-heading">Your contribution</h2>
+
+                    <ul class="summary-list">
+                        <li>
+                            <span class="item-name">Songs heard</span>
+                            <span id="personal-songs-played" class="item-value">&mdash;</span>
+                        </li>
+
+                        <li>
+                            <span class="item-name">Minutes listened</span>
+                            <span id="personal-minutes-listened" class="item-value">&mdash;</span>
+                        </li>
+
+                        <li>
+                            <span class="item-name">Songs added</span>
+                            <span id="personal-songs-added" class="item-value">&mdash;</span>
+                        </li>
+
+                        <li>
+                            <span class="item-name">Upvotes</span>
+                            <span id="personal-votes" class="item-value">&mdash;</span>
+                        </li>
+
+                        <li>
+                            <span class="item-name">Top artist</span>
+                            <span id="personal-top-artist" class="item-value">&mdash;</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Top queuers -->
+                <section class="card" aria-labelledby="top-queuers-heading">
+                    <h2 id="top-queuers-heading">Top queuers</h2>
+
+                    <ol id="top-queuers-list" class="summary-list"></ol>
+
+                    <p id="top-queuers-empty" class="empty-state" hidden>
+                        No songs queued yet.
+                    </p>
+                </section>
+
+                <!-- Personally added songs -->
+                <section class="card" aria-labelledby="added-songs-heading">
+                    <h2 id="added-songs-heading">Songs you added</h2>
+
+                    <ul id="added-songs-list" class="summary-list"></ul>
+
+                    <p id="added-songs-empty" class="empty-state" hidden>
+                        You did not add any songs.
+                    </p>
+                </section>
+
+                <!-- Display the remaining queue to all participants
+                     when the room closes. Hide this section when
+                     a participant leaves an active room. -->
+                <section id="remaining-queue"
+                         class="card summary-full"
+                         aria-labelledby="remaining-queue-heading"
+                         hidden>
+
+                    <h2 id="remaining-queue-heading">Remaining queue</h2>
+
+                    <ol id="remaining-queue-list" class="summary-list"></ol>
+
+                    <p id="remaining-queue-empty" class="empty-state" hidden>
+                        No songs remained in the queue.
+                    </p>
+                </section>
+
+            </div>
+
+            <p id="history-message"
+               class="info-message"
+               role="status"
+               hidden>
+            </p>
+
+        </div>
+
+        <div class="actions actions-end">
+            <a href="menu.html" class="btn btn-primary">
+                Back to Menu
+            </a>
+        </div>
+
+    </main>
+</body>
+</html>

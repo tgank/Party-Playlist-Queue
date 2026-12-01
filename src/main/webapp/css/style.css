@@ -1,0 +1,312 @@
+/* UpNext | Shared application styles (Member 8)
+ * Load before queue.css and host-controls.css.
+ * Page-specific styles belong in their own stylesheet.
+ */
+
+/* 1. Design tokens */
+:root {
+  color-scheme: light;
+  --primary: #6845fa;
+  --primary-hover: #5633df;
+  --primary-soft: #f2eeff;
+  --background: #f4f5fa;
+  --surface: #ffffff;
+  --nav: #161929;
+  --playback: #1c2032;
+  --text: #191d30;
+  --muted: #626b80;
+  --border: #dadde7;
+  --input-border: #8d95a8;
+  --danger: #b3261e;
+  --danger-bg: #fff0ef;
+  --success: #18734b;
+  --success-bg: #eaf7ef;
+  --warning: #875000;
+  --warning-bg: #fff7e2;
+  --focus: #6845fa;
+  --radius: 14px;
+  --radius-small: 8px;
+  --gap: 1.25rem;
+  --page-width: 1120px;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* 2. Base styles */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3 { margin: 0 0 0.65rem; line-height: 1.25; }
+h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 750; }
+h2 { font-size: 1.2rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 650; }
+p { margin: 0 0 1rem; }
+small { font-size: 0.875rem; }
+a { color: var(--primary); text-underline-offset: 0.18em; }
+a:hover { color: var(--primary-hover); }
+img { max-width: 100%; height: auto; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
+[hidden] { display: none !important; }
+.muted, .page-description { color: var(--muted); }
+.page-description { margin-bottom: 1.5rem; }
+.section-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 3. Navigation and page layout */
+.navbar { background: var(--nav); color: #fff; }
+.navbar-inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0.85rem clamp(1rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+.brand { color: #fff; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.04em; text-decoration: none; }
+.navbar a:not(.btn):not(.button) { color: #fff; }
+.nav-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; min-width: 0; }
+.nav-meta { color: #d1d4e2; font-size: 0.875rem; }
+.page-container {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem);
+}
+.page-heading { margin-bottom: 1.5rem; }
+.page-heading .page-description { margin-bottom: 0; }
+.two-column, .summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.two-column > *, .summary-grid > *, .room-layout > * { min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+.actions-end { justify-content: flex-end; }
+
+/* Room layout: use these four classes on direct children, in this DOM order.
+ * This preserves logical reading and keyboard order on mobile.
+ */
+.room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-areas: "playing search" "playing queue" "participants participants";
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: var(--gap);
+}
+.room-layout > .now-playing { grid-area: playing; }
+.room-layout > .song-search { grid-area: search; }
+.room-layout > .queue-panel { grid-area: queue; }
+.room-layout > .room-info { grid-area: participants; }
+
+/* 4. Cards and dark playback/guest panels
+ * .panel is supported because the existing Spotify snippet uses it.
+ */
+.card, .panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  min-width: 0;
+}
+.card-dark, .panel-dark, .now-playing {
+  background: var(--playback);
+  color: #fff;
+  border-color: transparent;
+  --muted: #c0c5d8;
+  --focus: #c6baff;
+}
+.card-dark a:not(.btn):not(.button),
+.panel-dark a:not(.btn):not(.button),
+.now-playing a:not(.btn):not(.button) { color: #d2c9ff; }
+.album-art { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-small); background: #7260ce; }
+.playback-progress { display: block; width: 100%; height: 0.5rem; accent-color: #a18aff; }
+
+/* 5. Buttons
+ * .button / .button-primary match the existing Spotify HTML and JS.
+ * .btn / .btn-primary are equivalent aliases for other pages.
+ * Feature-specific .host-btn and queue buttons remain under their owners' CSS.
+ */
+.btn, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+}
+.btn:hover, .button:hover { background: var(--background); color: var(--text); }
+.btn-primary, .button-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover, .button-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+.btn-secondary, .button-secondary { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-hover); }
+.btn-secondary:hover, .button-secondary:hover { background: #e6deff; color: var(--primary-hover); }
+.btn-danger, .button-danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover, .button-danger:hover { background: var(--danger-bg); color: var(--danger); }
+.btn-block, .button-block { width: 100%; }
+.btn:disabled, .button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* 6. Forms
+ * General controls are styled without imposing full width on host settings.
+ */
+.form-group { display: grid; gap: 0.4rem; margin-bottom: 1rem; min-width: 0; }
+.form-group label, .form-label { font-weight: 650; font-size: 0.875rem; }
+:where(input:not([type]), input[type="text"], input[type="password"], input[type="email"], input[type="search"], input[type="url"], input[type="number"], select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-small);
+  color: var(--text);
+  background: var(--surface);
+}
+.form-group :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { width: 100%; }
+input::placeholder, textarea::placeholder { color: #626b80; opacity: 1; }
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+textarea { resize: vertical; }
+[aria-invalid="true"] { border-color: var(--danger); }
+.error-message, .success-message, .warning-message, .info-message {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-small);
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+.error-message { background: var(--danger-bg); color: var(--danger); }
+.success-message { background: var(--success-bg); color: var(--success); }
+.warning-message { background: var(--warning-bg); color: var(--warning); }
+.info-message { background: var(--primary-soft); color: var(--text); }
+
+/* 7. Status labels (always include meaningful text, not just color) */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  padding: 0.3rem 0.6rem;
+  background: var(--background);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.status-guest, .status-warning { background: var(--warning-bg); border-color: #e6b765; color: var(--warning); }
+.status-connected, .status-member { background: var(--success-bg); border-color: #81ba99; color: var(--success); }
+.status-host { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-hover); }
+
+/* 8. Spotify search (matches room-search-snippet.html and song-search.js) */
+.song-search-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.song-search-form input { flex: 1 1 12rem; min-width: 0; }
+.song-search-status { color: var(--muted); margin: 0.75rem 0 0; }
+.song-search-results { list-style: none; padding: 0; margin: 0; }
+.song-search-results:not(:empty) { margin-top: 0.75rem; }
+.search-result {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.search-result:last-child { border-bottom: 0; }
+.search-result-art { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius-small); background: var(--primary-soft); }
+.search-result-text { display: flex; flex-direction: column; min-width: 0; }
+.search-result-title { font-weight: 650; overflow-wrap: anywhere; }
+.search-result-artist, .search-result-length { color: var(--muted); font-size: 0.875rem; }
+.search-result-length { font-variant-numeric: tabular-nums; }
+
+/* 9. Summary page */
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
+.stat-card {
+  min-width: 0;
+  padding: 1rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+.stat-value { display: block; color: var(--primary); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-label { display: block; color: var(--muted); font-size: 0.875rem; margin-top: 0.35rem; }
+.summary-list { list-style: none; padding: 0; margin: 0; }
+.summary-list > li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); min-width: 0; }
+.summary-list > li:last-child { border-bottom: 0; }
+.summary-list .rank { color: var(--muted); flex: 0 0 1.25rem; font-variant-numeric: tabular-nums; }
+.summary-list .item-name { flex: 1; min-width: 0; font-weight: 650; }
+.summary-list .item-value { color: var(--primary-hover); font-size: 0.875rem; font-weight: 650; text-align: right; }
+.summary-full { grid-column: 1 / -1; }
+.empty-state { color: var(--muted); text-align: center; padding: 1rem; margin: 0; }
+
+/* 10. Keyboard and screen reader accessibility */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.navbar { --focus: #c6baff; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link { position: absolute; left: 1rem; top: 1rem; z-index: 200; padding: 0.75rem 1rem; background: var(--surface); color: var(--text); transform: translateY(-200%); }
+.skip-link:focus { transform: translateY(0); }
+
+/* 11. Responsive behavior: the design specifies widths below 768px. */
+@media (width < 768px) {
+  .two-column, .summary-grid { grid-template-columns: minmax(0, 1fr); }
+  .room-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "playing" "search" "queue" "participants";
+    grid-template-rows: auto;
+  }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .album-art { max-width: 280px; margin-inline: auto; }
+  .navbar-inner { padding-block: 0.75rem; }
+}
+@media (max-width: 420px) {
+  .search-result { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 0.5rem; }
+  .search-result-art { width: 48px; height: 48px; grid-row: span 2; }
+  .search-result-text { grid-column: 2; }
+  .search-result-length { grid-column: 2; }
+  .search-result-add { grid-column: 3; grid-row: 1 / span 2; }
+  .song-search-form > .button, .song-search-form > .btn { width: 100%; }
+  .actions > .btn, .actions > .button { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+}
