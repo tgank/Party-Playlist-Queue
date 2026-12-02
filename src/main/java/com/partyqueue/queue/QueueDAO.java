@@ -27,10 +27,10 @@ public final class QueueDAO {
         }
     }
 
-    void requireMember(Connection c, int roomId, Participant actor) throws SQLException {
+    public void requireMember(Connection c, int roomId, Participant actor) throws SQLException {
         String column = actor.userId() != null ? "user_id" : "guest_id";
         try (PreparedStatement p = c.prepareStatement(
-                "SELECT membership_id FROM room_memberships WHERE room_id=? AND " + column + "=? LIMIT 1")) {
+                "SELECT membership_id FROM room_memberships WHERE room_id=? AND " + column + "=? AND left_at IS NULL LIMIT 1")) {
             p.setInt(1, roomId);
             bindActor(p, 2, actor);
             try (ResultSet r = p.executeQuery()) {
@@ -45,7 +45,7 @@ public final class QueueDAO {
     }
 
     List<QueueEntry> listQueued(Connection c, int roomId, Participant viewer) throws SQLException {
-        String voteColumn = viewer.userId() != null ? "user_id" : "guest_id";
+        String voteColumn = viewer != null && viewer.userId() != null ? "user_id" : "guest_id";
         String sql = """
                 SELECT q.*, s.spotify_uri, s.title, s.artist, s.album_art_url, s.duration_ms,
                        COALESCE(u.username, g.display_name, 'Former member') AS added_by_name,
@@ -58,7 +58,8 @@ public final class QueueDAO {
                 WHERE q.room_id=? AND q.playback_status='QUEUED'
                 """;
         try (PreparedStatement p = c.prepareStatement(sql)) {
-            bindActor(p, 1, viewer);
+            if (viewer == null) p.setNull(1, Types.VARCHAR);
+            else bindActor(p, 1, viewer);
             p.setInt(2, roomId);
             try (ResultSet r = p.executeQuery()) {
                 List<QueueEntry> entries = new ArrayList<>();
@@ -137,7 +138,7 @@ public final class QueueDAO {
     }
 
     void touchRoom(Connection c, int roomId) throws SQLException {
-        try (PreparedStatement p = c.prepareStatement("UPDATE rooms SET last_active_at=UTC_TIMESTAMP() WHERE room_id=?")) {
+        try (PreparedStatement p = c.prepareStatement("UPDATE rooms SET state_version=state_version+1, last_active_at=UTC_TIMESTAMP(3) WHERE room_id=?")) {
             p.setInt(1, roomId);
             p.executeUpdate();
         }

@@ -126,13 +126,13 @@ public final class QueueService {
             throw new QueueException(403, "SELF_VOTE", "You cannot upvote a song you added.");
     }
 
-    private Snapshot snapshot(Connection c, int roomId, int maxWait, Participant viewer) throws SQLException {
+    public Snapshot snapshot(Connection c, int roomId, int maxWait, Participant viewer) throws SQLException {
         List<EntryView> views = rankQueue(dao.listQueued(c, roomId, viewer), clock.instant(), maxWait)
                 .stream().map(r -> {
                     QueueEntry e = r.entry();
                     return new EntryView(e.queueId(), e.songId(), e.spotifyUri(), e.title(), e.artist(),
                             e.albumArtUrl(), e.durationMs(), e.addedByName(), e.addedAt().toString(),
-                            e.voteCount(), e.viewerUpvoted(), viewer.equals(e.addedBy()), r.score(), r.overdue());
+                            e.voteCount(), e.viewerUpvoted(), viewer != null && viewer.equals(e.addedBy()), r.score(), r.overdue());
                 }).toList();
         return new Snapshot(roomId, maxWait, views);
     }

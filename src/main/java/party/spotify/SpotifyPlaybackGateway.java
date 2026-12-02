@@ -16,10 +16,14 @@ import party.host.PlaybackGateway;
  */
 public class SpotifyPlaybackGateway implements PlaybackGateway {
 
-    private final SpotifyClient client;
+    private final java.util.function.Supplier<SpotifyClient> client;
+
+    public SpotifyPlaybackGateway() {
+        this.client = SpotifyClient::getInstance;
+    }
 
     public SpotifyPlaybackGateway(SpotifyClient client) {
-        this.client = client;
+        this.client = () -> client;
     }
 
     /**
@@ -37,7 +41,7 @@ public class SpotifyPlaybackGateway implements PlaybackGateway {
     @Override
     public boolean isEligibleHost(int userId) throws PlaybackException {
         try {
-            return client.isConnected(userId);
+            return client.get().isConnected(userId);
         } catch (RuntimeException e) {   // SpotifyStoreException: database problem
             throw new PlaybackException("Couldn't check the Spotify connection.", e);
         }
@@ -46,7 +50,7 @@ public class SpotifyPlaybackGateway implements PlaybackGateway {
     @Override
     public void play(int userId, String spotifyUri) throws PlaybackException {
         try {
-            client.play(userId, spotifyUri);
+            client.get().play(userId, spotifyUri);
         } catch (SpotifyException e) {
             throw wrap(e);
         }
@@ -55,7 +59,7 @@ public class SpotifyPlaybackGateway implements PlaybackGateway {
     @Override
     public void pause(int userId) throws PlaybackException {
         try {
-            client.pause(userId);
+            client.get().pause(userId);
         } catch (SpotifyException e) {
             throw wrap(e);
         }
@@ -64,7 +68,7 @@ public class SpotifyPlaybackGateway implements PlaybackGateway {
     @Override
     public void resume(int userId) throws PlaybackException {
         try {
-            client.resume(userId);
+            client.get().resume(userId);
         } catch (SpotifyException e) {
             throw wrap(e);
         }

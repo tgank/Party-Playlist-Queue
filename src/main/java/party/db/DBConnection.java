@@ -11,7 +11,7 @@ public final class DBConnection {
     public static final String JNDI_NAME = "java:comp/env/jdbc/PartyMusicQueue";
     private DBConnection() {}
 
-    private static DataSource dataSource() throws SQLException {
+    public static DataSource dataSource() throws SQLException {
         InitialContext context = null;
         try {
             context = new InitialContext();

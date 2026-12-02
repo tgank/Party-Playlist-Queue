@@ -1,11 +1,8 @@
-/* Queue portion of room.js. Merge with the team's room.js; do not overwrite it.
- * Uses the group's existing session, CSRF token, and WebSocket connection.
- */
 (function (global) {
   "use strict";
 
   function createQueueUI({ roomId, contextPath = "", csrfToken, container,
-    announcement, fetchImpl = global.fetch.bind(global), pollMs = 30000 }) {
+    announcement, onRoomState = () => {}, nowPlaying, fetchImpl = global.fetch.bind(global), pollMs = 30000 }) {
     if (!Number.isSafeInteger(roomId) || roomId <= 0 || !container || !announcement) {
       throw new Error("Queue UI needs a valid roomId, container, and announcement element.");
     }
@@ -19,6 +16,11 @@
     const pendingVotes = new Set();
     const pendingAdds = new Set();
     let timer;
+    let socket;
+    let reconnectTimer;
+    let retryDelay = 500;
+    let lastVersion = -1;
+    let terminal = false;
     const base = `${contextPath.replace(/\/$/, "")}/api/rooms/${roomId}/queue`;
 
     function say(message) { if (!destroyed) announcement.textContent = message; }
@@ -160,6 +162,46 @@
       }
     }
 
+    function connect() {
+      if (destroyed || terminal || !global.WebSocket) return;
+      const url = new URL(contextPath.replace(/\/$/, "") + "/ws/rooms/" + roomId, global.location.origin);
+      url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+      const connection = new global.WebSocket(url);
+      socket = connection;
+      connection.onmessage = ({ data }) => {
+        if (destroyed || socket !== connection) return;
+        let state;
+        try { state = JSON.parse(data); } catch (_) { return; }
+        if (state.roomId !== roomId || !Array.isArray(state.queue) ||
+            !Number.isSafeInteger(state.version) || state.version < lastVersion) return;
+        // Every message is a full snapshot, including the first one after reconnect.
+        lastVersion = state.version;
+        retryDelay = 500;
+        generation++;
+        render(state);
+        if (nowPlaying) nowPlaying.textContent = state.currentSong
+          ? state.currentSong.title + " — " + state.currentSong.artist : "Nothing playing";
+        if (state.type === "roomClosed") stopRoom("This room has closed.");
+        onRoomState(state);
+      };
+      connection.onclose = ({ code }) => {
+        if (destroyed || terminal || socket !== connection) return;
+        if (code === 1008) { stopRoom("Your room access has ended."); return; }
+        reconnectTimer = global.setTimeout(connect, retryDelay);
+        retryDelay = Math.min(15000, retryDelay * 2);
+      };
+    }
+
+    function stopRoom(message) {
+      terminal = true;
+      destroyed = true;
+      global.clearInterval(timer);
+      global.clearTimeout(reconnectTimer);
+      for (const button of container.querySelectorAll("[data-queue-vote]")) button.disabled = true;
+      announcement.textContent = message;
+      socket?.close();
+    }
+
     return {
       refresh, addSong, vote,
       /** Call on queueUpdated or room-state messages from the existing WebSocket. */
@@ -168,9 +210,15 @@
         if (started || destroyed) return;
         started = true;
         void refresh();
+        connect();
         if (pollMs > 0) timer = global.setInterval(() => { void refresh(); }, pollMs);
       },
-      destroy() { destroyed = true; global.clearInterval(timer); }
+      destroy() {
+        destroyed = true;
+        global.clearInterval(timer);
+        if (reconnectTimer !== undefined) global.clearTimeout(reconnectTimer);
+        socket?.close();
+      }
     };
   }
   global.PartyQueue = Object.freeze({ createQueueUI });

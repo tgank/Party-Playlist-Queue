@@ -281,8 +281,15 @@ public class HostService {
      * Returns null if nothing changed (that user wasn't the host anymore).
      */
     public HostChange handleHostDisconnect(int roomId, int userId) {
+        return handleHostDisconnect(roomId, userId, () -> true);
+    }
+
+    /** Recheck presence under the same room lock used when a socket registers. */
+    public HostChange handleHostDisconnect(int roomId, int userId,
+            java.util.function.BooleanSupplier stillDisconnected) {
         LocalDateTime now = now();
         TakeoverResult result = locked(roomId, c -> {
+            if (!stillDisconnected.getAsBoolean()) return null;
             Room room = store.loadRoomForUpdate(c, roomId);
             if (room == null || room.getStatus() != RoomStatus.ACTIVE
                     || !Integer.valueOf(userId).equals(room.getHostUserId())) {
