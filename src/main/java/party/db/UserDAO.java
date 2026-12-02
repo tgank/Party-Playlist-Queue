@@ -53,7 +53,7 @@ public class UserDAO {
                     GuestSession gs = new GuestSession();
                     gs.setGuestId(rs.getString("guest_id"));
                     gs.setDisplayName(rs.getString("display_name"));
-                    gs.setCreatedAt(rs.getTimestamp("created_at"));
+                    gs.setCreatedAt(rs.getObject("created_at", java.time.LocalDateTime.class));
                     return gs;
                 }
             }
@@ -138,14 +138,14 @@ public class UserDAO {
         return findGuestById(guestId);
     }
 
-    public List> getUserStats(int userId) throws SQLException {
+    public List<Map<String, Object>> getUserStats(int userId) throws SQLException {
         String sql = "SELECT us.stat_id, us.room_id, r.room_code, us.total_songs_listened, " +
                      "us.total_minutes_listened, us.songs_queued_count, us.session_ended_at " +
                      "FROM user_stats us " +
                      "JOIN rooms r ON us.room_id = r.room_id " +
                      "WHERE us.user_id = ? " +
                      "ORDER BY us.session_ended_at DESC";
-        List> statsList = new ArrayList<>();
+        List<Map<String, Object>> statsList = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);
@@ -158,7 +158,7 @@ public class UserDAO {
                     row.put("totalSongsListened", rs.getInt("total_songs_listened"));
                     row.put("totalMinutesListened", rs.getInt("total_minutes_listened"));
                     row.put("songsQueuedCount", rs.getInt("songs_queued_count"));
-                    row.put("sessionEndedAt", rs.getTimestamp("session_ended_at").toString());
+                    row.put("sessionEndedAt", rs.getObject("session_ended_at", java.time.LocalDateTime.class).toString() + "Z");
                     statsList.add(row);
                 }
             }
@@ -173,8 +173,8 @@ public class UserDAO {
         u.setPasswordHash(rs.getString("password_hash"));
         u.setSpotifyAccessToken(rs.getString("spotify_access_token"));
         u.setSpotifyRefreshToken(rs.getString("spotify_refresh_token"));
-        u.setTokenExpiresAt(rs.getTimestamp("token_expires_at"));
-        u.setCreatedAt(rs.getTimestamp("created_at"));
+        u.setTokenExpiresAt(rs.getObject("token_expires_at", java.time.LocalDateTime.class));
+        u.setCreatedAt(rs.getObject("created_at", java.time.LocalDateTime.class));
         return u;
     }
 }

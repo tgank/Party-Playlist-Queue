@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Server port="-1">
+  <Listener className="org.apache.catalina.core.JreMemoryLeakPreventionListener"/>
+  <Listener className="org.apache.catalina.core.ThreadLocalLeakPreventionListener"/>
+  <Service name="Catalina">
+    <Connector port="${PORT:-8080}" address="0.0.0.0" protocol="HTTP/1.1"
+               scheme="${UPNEXT_SCHEME:-https}" secure="${UPNEXT_SECURE:-true}"
+               proxyPort="${UPNEXT_EXTERNAL_PORT:-443}" server="UpNext"
+               maxThreads="50" connectionTimeout="10000"/>
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">
+        <Valve className="org.apache.catalina.valves.ErrorReportValve"
+               showReport="false" showServerInfo="false"/>
+        <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
+               prefix="access" suffix=".log" pattern="%h %t &quot;%m %U %H&quot; %s %b"/>
+      </Host>
+    </Engine>
+  </Service>
+</Server>

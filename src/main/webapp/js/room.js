@@ -1,8 +1,13 @@
 (function (global) {
   "use strict";
 
+  const addedAtFormat = new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium", timeStyle: "short"
+  });
+
   function createQueueUI({ roomId, contextPath = "", csrfToken, container,
-    announcement, onRoomState = () => {}, nowPlaying, fetchImpl = global.fetch.bind(global), pollMs = 30000 }) {
+    announcement, onRoomState = () => {}, onAccessEnded = () => {},
+    decorateRow = () => {}, nowPlaying, fetchImpl = global.fetch.bind(global), pollMs = 30000 }) {
     if (!Number.isSafeInteger(roomId) || roomId <= 0 || !container || !announcement) {
       throw new Error("Queue UI needs a valid roomId, container, and announcement element.");
     }
@@ -54,7 +59,7 @@
       entries = snapshot.queue;
       const fragment = document.createDocumentFragment();
       if (!entries.length) {
-        const empty = document.createElement("p");
+        const empty = document.createElement("li");
         empty.textContent = "Add a song to get the party started.";
         fragment.append(empty);
       }
@@ -69,7 +74,14 @@
         const artist = document.createElement("span");
         artist.textContent = entry.artist;
         const byline = document.createElement("small");
-        byline.textContent = `Added by ${entry.addedByName}${entry.overdue ? " · Maximum wait reached" : ""}`;
+        byline.textContent = `Added by ${entry.addedByName}`;
+        if (entry.addedAt && Number.isFinite(Date.parse(entry.addedAt))) {
+          const time = document.createElement("time");
+          time.setAttribute("datetime", entry.addedAt);
+          time.textContent = addedAtFormat.format(new Date(entry.addedAt));
+          byline.append(" · ", time);
+        }
+        if (entry.overdue) byline.append(" · Maximum wait reached");
         details.append(title, artist, byline);
         const button = document.createElement("button");
         button.type = "button";
@@ -82,6 +94,7 @@
         button.textContent = `${entry.ownSong ? "Your song" : entry.upvoted ? "Voted" : "Upvote"} · ${entry.voteCount}`;
         button.addEventListener("click", () => { void vote(entry.queueId); });
         row.append(details, button);
+        decorateRow(row, entry);
         fragment.append(row);
       });
       container.replaceChildren(fragment);
@@ -172,24 +185,27 @@
         if (destroyed || socket !== connection) return;
         let state;
         try { state = JSON.parse(data); } catch (_) { return; }
-        if (state.roomId !== roomId || !Array.isArray(state.queue) ||
-            !Number.isSafeInteger(state.version) || state.version < lastVersion) return;
-        // Every message is a full snapshot, including the first one after reconnect.
-        lastVersion = state.version;
-        retryDelay = 500;
-        generation++;
-        render(state);
-        if (nowPlaying) nowPlaying.textContent = state.currentSong
-          ? state.currentSong.title + " — " + state.currentSong.artist : "Nothing playing";
-        if (state.type === "roomClosed") stopRoom("This room has closed.");
-        onRoomState(state);
+        applyRoomUpdate(state);
       };
       connection.onclose = ({ code }) => {
         if (destroyed || terminal || socket !== connection) return;
-        if (code === 1008) { stopRoom("Your room access has ended."); return; }
+        if (code === 1008) { stopRoom("Your room access has ended."); onAccessEnded(); return; }
         reconnectTimer = global.setTimeout(connect, retryDelay);
         retryDelay = Math.min(15000, retryDelay * 2);
       };
+    }
+
+    function applyRoomUpdate(state) {
+      if (state.roomId !== roomId || !Array.isArray(state.queue) ||
+          !Number.isSafeInteger(state.version) || state.version < lastVersion) return;
+      lastVersion = state.version;
+      retryDelay = 500;
+      generation++;
+      onRoomState(state);
+      render(state);
+      if (nowPlaying) nowPlaying.textContent = state.currentSong
+        ? state.currentSong.title + " — " + state.currentSong.artist : "Nothing playing";
+      if (state.type === "roomClosed") stopRoom("This room has closed.");
     }
 
     function stopRoom(message) {
@@ -203,7 +219,7 @@
     }
 
     return {
-      refresh, addSong, vote,
+      refresh, addSong, vote, applyRoomUpdate,
       /** Call on queueUpdated or room-state messages from the existing WebSocket. */
       onQueueUpdated() { say("Updating upcoming queue."); return refresh(); },
       start() {

@@ -52,7 +52,7 @@ public class LoginServlet extends BaseApiServlet {
             String csrfToken = getOrCreateCsrfToken(req);
 
             boolean spotifyConnected = user.getSpotifyAccessToken() != null
-                    && !user.getSpotifyAccessToken().isBlank();
+                    && user.getSpotifyRefreshToken() != null && !user.getSpotifyRefreshToken().isBlank();
 
             Map<String, Object> payload = new HashMap<>();
             payload.put("userId", user.getUserId());

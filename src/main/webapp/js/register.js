@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
     const presetCode = params.get("code") || "";
-    const redirectTarget = params.get("redirect") || "";
+    const redirectTarget = UpNext.safeRedirect(params.get("redirect"));
 
     const form = document.getElementById("register-form");
     const errorBanner = document.getElementById("register-error");
@@ -12,18 +12,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function ensureCsrfToken() {
-        let token = sessionStorage.getItem("csrfToken");
-        if (token) return token;
-        const meResp = await fetch("api/me");
-        const meData = await meResp.json().catch(() => ({}));
-        if (meData.csrfToken) {
-            sessionStorage.setItem("csrfToken", meData.csrfToken);
-            return meData.csrfToken;
-        }
-        return "";
+        await UpNext.session();
+        return UpNext.csrf();
     }
-
-    await ensureCsrfToken().catch(() => {});
 
     function showError(msg) {
         errorBanner.textContent = msg;
@@ -70,9 +61,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 return;
             }
 
-            if (data.csrfToken) {
-                sessionStorage.setItem("csrfToken", data.csrfToken);
-            }
 
             if (presetCode) {
                 const joinResp = await fetch("api/rooms/join", {

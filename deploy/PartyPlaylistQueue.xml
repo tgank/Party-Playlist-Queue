@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+  <CookieProcessor sameSiteCookies="lax"/>
+  <Resource name="jdbc/PartyMusicQueue" auth="Container" type="javax.sql.DataSource"
+            factory="org.apache.tomcat.dbcp.dbcp2.BasicDataSourceFactory"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="${UPNEXT_JDBC_URL}" username="${UPNEXT_DB_USER}" password="${UPNEXT_DB_PASSWORD}"
+            initialSize="0" maxTotal="12" maxIdle="4" minIdle="0" maxWaitMillis="5000"
+            validationQuery="SELECT 1" validationQueryTimeout="3" testOnBorrow="true"
+            rollbackOnReturn="true" enableAutoCommitOnReturn="true"/>
+</Context>

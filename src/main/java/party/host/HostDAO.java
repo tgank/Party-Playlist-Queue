@@ -160,6 +160,15 @@ public class HostDAO implements HostStore {
             ps.setInt(2, membershipId);
             expectOneRow(ps.executeUpdate(), "mark member left " + membershipId);
         }
+        try (var p = c.prepareStatement("""
+                SELECT room_id,user_id,left_at FROM room_memberships WHERE membership_id=? AND user_id IS NOT NULL
+                """)) {
+            p.setInt(1, membershipId);
+            try (var rs = p.executeQuery()) {
+                if (rs.next()) new party.statistics.StatisticsService(new party.statistics.StatisticsDAO())
+                        .finalizeUserStatistics(c, rs.getInt(1), rs.getInt(2), rs.getObject(3, LocalDateTime.class));
+            }
+        }
     }
 
     @Override

@@ -347,6 +347,13 @@ public class StatisticsService {
         statisticsDAO.saveUserStatistics(conn, stats);
     }
 
+    public void finalizeRoomStatistics(Connection conn, int roomId, LocalDateTime sessionEndedAt)
+            throws SQLException {
+        for (int userId : statisticsDAO.currentUsers(conn, roomId)) {
+            finalizeUserStatistics(conn, roomId, userId, sessionEndedAt);
+        }
+    }
+
     public List<UserStats> getSavedStatistics(Connection conn, int userId)
             throws SQLException {
         return statisticsDAO.getSavedStatistics(conn, userId);

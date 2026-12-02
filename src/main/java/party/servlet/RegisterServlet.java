@@ -42,6 +42,11 @@ public class RegisterServlet extends BaseApiServlet {
             return;
         }
 
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            sendError(resp, 400, "INVALID_PASSWORD", "Password must be 72 UTF-8 bytes or fewer.");
+            return;
+        }
+
         try {
             if (userDAO.findByUsername(username) != null) {
                 sendError(resp, 409, "USERNAME_TAKEN", "Username is already taken");

@@ -72,9 +72,9 @@ public final class SpotifyConfig {
     }
 
     private static String require(String value, String name) {
-        if (value == null || value.isBlank()) {
+        if (value == null || value.isBlank() || "REPLACE_LOCALLY".equals(value.trim())) {
             throw new IllegalStateException("Missing Spotify setting: " + name
-                + ". Add it to the Tomcat context file (see docs/spotify-context-snippet.xml).");
+                + ". Add it to the Tomcat context file (see config/context.example.xml).");
         }
         return value.trim();
     }

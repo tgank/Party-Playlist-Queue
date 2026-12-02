@@ -41,7 +41,7 @@ public class HostService {
 
     /** Pause state isn't in the schema, so it's kept in memory (the design assumes one server). */
     private static final class PlaybackState {
-        boolean paused;
+        volatile boolean paused;
         /** True after a host change: Resume must restart the song on the new host's account. */
         boolean needsRestart;
     }
@@ -80,22 +80,29 @@ public class HostService {
 
     /** Host presses Skip. expectedQueueId stops a double-click from skipping two songs. */
     public PlaybackView skip(int roomId, int hostUserId, Integer expectedQueueId) {
-        return advance(roomId, hostUserId, expectedQueueId, Advance.SKIP);
+        return advance(roomId, hostUserId, expectedQueueId, Advance.SKIP, null);
     }
 
     /** Current song finished. actorUserId is the host's id, or null when the server's timer calls it. */
     public PlaybackView songEnded(int roomId, Integer actorUserId, Integer expectedQueueId) {
-        return advance(roomId, actorUserId, expectedQueueId, Advance.SONG_ENDED);
+        return advance(roomId, actorUserId, expectedQueueId, Advance.SONG_ENDED, null);
+    }
+
+    public void advanceAfterPlayback(int roomId, int observedHost, int observedQueueId) {
+        advance(roomId, null, observedQueueId, Advance.SONG_ENDED, observedHost);
     }
 
     /** playNextSong from Detailed Design 3.8. */
-    private PlaybackView advance(int roomId, Integer actor, Integer expectedQueueId, Advance mode) {
+    private PlaybackView advance(int roomId, Integer actor, Integer expectedQueueId, Advance mode, Integer observedHost) {
         LocalDateTime now = now();
         boolean[] stopMusic = {false};
         PlaybackView view = locked(roomId, c -> {
             Room room = requireOpenRoom(c, roomId);
             if (actor != null) requireHost(room, actor);
             requireHosted(room);
+            if (observedHost != null && (!observedHost.equals(room.getHostUserId()) || isPaused(roomId))) {
+                throw new HostException(409, "STALE_PLAYBACK", "Playback changed while checking Spotify.");
+            }
 
             QueueEntry current = store.findPlaying(c, roomId);
             Integer currentId = current == null ? null : current.getQueueId();
@@ -327,6 +334,36 @@ public class HostService {
             moveMusicTo(roomId, change.hostUserId(), result.currentUri());
         }
         return change;
+    }
+
+    public HostChange transferHost(int roomId, int currentHost, int membershipId) {
+        LocalDateTime now = now();
+        TakeoverResult result = locked(roomId, c -> {
+            Room room = requireOpenRoom(c, roomId);
+            requireHost(room, currentHost);
+            var member = store.findMember(c, roomId, membershipId);
+            if (member == null || !member.current()) {
+                throw new HostException(404, "MEMBER_NOT_FOUND", "That person isn't in this room.");
+            }
+            Integer target = member.userId();
+            if (target == null || target == currentHost || !isEligible(target)) {
+                throw new HostException(409, "INELIGIBLE_HOST", "Choose another member with a connected Spotify account.");
+            }
+            store.setHost(c, roomId, target, null);
+            if (target.equals(room.getBackupHostUserId())) store.setBackup(c, roomId, null);
+            store.bumpVersion(c, roomId, now);
+            QueueEntry current = store.findPlaying(c, roomId);
+            String uri = current == null ? null : store.findSpotifyUri(c, current.getQueueId());
+            return new TakeoverResult(new HostChange(roomId, RoomStatus.ACTIVE, target, currentHost), uri);
+        }, r -> {
+            PlaybackState state = state(roomId);
+            state.paused = true;
+            state.needsRestart = true;
+        });
+        if (result.currentUri() != null) bestEffort("pause old host", () -> playback.pause(currentHost));
+        events.publish(roomId, "hostChanged", result.change());
+        moveMusicTo(roomId, result.change().hostUserId(), result.currentUri());
+        return result.change();
     }
 
     /** "Become Host" button. Only the first eligible member to get the room lock wins. */

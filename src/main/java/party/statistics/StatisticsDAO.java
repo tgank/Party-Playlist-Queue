@@ -49,6 +49,19 @@ public class StatisticsDAO {
     // ==================================================
 
     // Count everyone who has joined, including former members.
+    List<Integer> currentUsers(Connection c, int room) throws SQLException {
+        try (var p = c.prepareStatement("""
+                SELECT user_id FROM room_memberships WHERE room_id=? AND user_id IS NOT NULL AND left_at IS NULL
+                """)) {
+            p.setInt(1, room);
+            List<Integer> users = new ArrayList<>();
+            try (var rows = p.executeQuery()) {
+                while (rows.next()) users.add(rows.getInt(1));
+            }
+            return users;
+        }
+    }
+
     public int countParticipants(Connection conn, int roomId)
             throws SQLException {
         String sql = "SELECT COUNT(*) FROM room_memberships WHERE room_id = ?";

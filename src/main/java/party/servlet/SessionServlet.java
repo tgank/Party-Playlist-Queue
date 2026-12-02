@@ -73,7 +73,7 @@ public class SessionServlet extends BaseApiServlet {
             if (!requireAuthenticatedUser(req, resp)) return;
             int userId = getLoggedInUserId(req);
             try {
-                List> stats = userDAO.getUserStats(userId);
+                List<Map<String, Object>> stats = userDAO.getUserStats(userId);
                 sendJson(resp, 200, Map.of("statistics", stats));
             } catch (SQLException e) {
                 sendError(resp, 500, "DB_ERROR", "Unable to retrieve user statistics.");
@@ -95,7 +95,7 @@ public class SessionServlet extends BaseApiServlet {
                     return;
                 }
                 boolean spotifyConnected = user.getSpotifyAccessToken() != null
-                        && !user.getSpotifyAccessToken().isBlank();
+                        && user.getSpotifyRefreshToken() != null && !user.getSpotifyRefreshToken().isBlank();
 
                 Map<String, Object> payload = new HashMap<>();
                 payload.put("userId", user.getUserId());

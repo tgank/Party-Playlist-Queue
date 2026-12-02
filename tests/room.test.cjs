@@ -13,7 +13,8 @@ class Element {
   }
   append(...nodes) {
     for (const node of nodes) {
-      if (node.tag === "fragment") this.append(...node.children);
+      if (typeof node === "string") this.textContent += node;
+      else if (node.tag === "fragment") this.append(...node.children);
       else this.children.push(node);
     }
   }
@@ -31,6 +32,7 @@ class Element {
 document = { activeElement: new Element("body"), createElement: tag => new Element(tag),
   createDocumentFragment: () => new Element("fragment") };
 const own = { queueId: 1, title: "<img src=x onerror=alert(1)>", artist: "A", addedByName: "<script>",
+  addedAt: "2026-12-01T21:25:30Z",
   voteCount: 0, ownSong: true, upvoted: false, overdue: false };
 let state = { roomId: 7, queue: [own, { ...own, queueId: 2, title: "Other song", ownSong: false }] };
 const requests = [];
@@ -65,6 +67,11 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../src/main/webapp/js/r
   assert.equal(buttons[1].disabled, false);
   assert.equal(container.children[0].children[0].children[0].textContent,
     "1. <img src=x onerror=alert(1)>");
+  const time = container.children[0].children[0].children[2].children[0];
+  assert.equal(time.tag, "time");
+  assert.equal(time.attributes.datetime, own.addedAt);
+  assert.equal(time.textContent, new Intl.DateTimeFormat(undefined,
+    { dateStyle: "medium", timeStyle: "short" }).format(new Date(own.addedAt)));
   const beforeSelf = requests.length;
   await ui.vote(1);
   assert.equal(requests.length, beforeSelf);

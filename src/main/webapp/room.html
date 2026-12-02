@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Party room · UpNext</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/queue.css">
+  <link rel="stylesheet" href="css/host-controls.css">
+  <script defer src="js/common.js"></script>
+  <script defer src="js/host-controls.js"></script>
+  <script defer src="js/song-search.js"></script>
+  <script defer src="js/room.js"></script>
+  <script defer src="js/room-page.js"></script>
+</head>
+<body>
+  <header class="navbar"><div class="navbar-inner">
+    <a class="brand" href="menu.html">UpNext</a>
+    <nav class="actions" aria-label="Room actions">
+      <a id="upgrade" href="register.html" hidden>Create account</a>
+      <a id="room-connect-spotify" href="api/spotify/connect" hidden>Connect Spotify</a>
+      <button id="leave-room" class="nav-link" type="button" hidden>Leave room</button>
+    </nav>
+  </div></header>
+  <main class="page-container">
+    <h1>Party room</h1>
+    <p id="room-error" class="error-message" role="alert" hidden></p>
+    <div id="room-content" class="room-layout" hidden>
+      <div class="stack">
+        <section class="card card-dark now-playing" aria-labelledby="now-heading">
+          <img id="now-art" width="80" height="80" alt="" hidden>
+          <div>
+            <h2 id="now-heading">Now playing</h2>
+            <p id="now-track">Nothing playing</p>
+            <p id="now-status" class="muted" aria-live="polite"></p>
+            <progress id="now-progress" aria-label="Song progress" max="1" value="0" hidden></progress>
+          </div>
+        </section>
+        <section class="panel song-search" aria-labelledby="song-search-heading">
+          <h2 id="song-search-heading">Add a song</h2>
+          <form id="song-search-form" class="song-search-form" role="search">
+            <label for="song-search-input" class="visually-hidden">Search songs by title or artist</label>
+            <input id="song-search-input" type="search" name="q" maxlength="100"
+                   placeholder="Search by title or artist" autocomplete="off">
+            <button type="submit" class="button button-primary">Search</button>
+          </form>
+          <p id="song-search-status" aria-live="polite" hidden></p>
+          <ul id="song-search-results" class="song-search-results"></ul>
+        </section>
+        <section class="card" aria-labelledby="queue-heading">
+          <h2 id="queue-heading">Upcoming queue</h2>
+          <p id="queue-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+          <ol id="upcoming-queue" class="queue-list"></ol>
+        </section>
+      </div>
+      <aside class="stack" aria-label="Room information">
+        <section class="card" aria-labelledby="invite-heading">
+          <h2 id="invite-heading">Invite friends</h2>
+          <p id="invite-code" class="invite-code"></p>
+          <img id="invite-qr" class="invite-qr" width="144" height="144" alt="Scan this QR code to join the room">
+          <label class="visually-hidden" for="invite-link">Invite link</label>
+          <input id="invite-link" type="url" readonly>
+          <button id="copy-invite" class="btn-secondary" type="button">Copy link</button>
+          <p id="copy-status" class="muted" role="status" hidden></p>
+        </section>
+        <section class="card" aria-labelledby="members-heading">
+          <h2 id="members-heading">Members</h2>
+          <ul id="room-members" class="member-list"></ul>
+        </section>
+        <div id="host-controls-root"></div>
+        <button id="end-room" class="btn-danger" type="button" hidden>End room</button>
+      </aside>
+    </div>
+    <div id="host-left-root"></div>
+    <div id="host-announcer" class="visually-hidden" aria-live="polite"></div>
+  </main>
+</body>
+</html>

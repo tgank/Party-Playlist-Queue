@@ -97,7 +97,7 @@ public final class RoomSocket {
             var lock = QueueService.getLock(id);
             JsonObject message;
             lock.lock();
-            try { message = DBConnection.inTransaction(c -> snapshot(c, type)); }
+            try { message = DBConnection.inTransaction(c -> snapshot(c, runtime, id, viewer, type)); }
             finally { lock.unlock(); }
             boolean closed = message.get("type").getAsString().equals("roomClosed");
             socket.getAsyncRemote().sendText(JSON.toJson(message), result -> {
@@ -116,14 +116,15 @@ public final class RoomSocket {
         if (next != null) offer(next);
     }
 
-    private JsonObject snapshot(Connection c, String type) throws SQLException {
+    static JsonObject snapshot(Connection c, RoomRuntime runtime, int id, Participant viewer, String type) throws SQLException {
         runtime.dao.requireMember(c, id, viewer);
         var state = new JsonObject();
-        try (var p = c.prepareStatement("SELECT status,host_user_id,backup_host_user_id,max_wait_time_minutes,state_version FROM rooms WHERE room_id=?")) {
+        try (var p = c.prepareStatement("SELECT status,host_user_id,backup_host_user_id,max_wait_time_minutes,state_version,room_code FROM rooms WHERE room_id=?")) {
             p.setInt(1, id);
             try (var r = p.executeQuery()) {
                 if (!r.next()) throw new QueueService.QueueException(404,"ROOM_NOT_FOUND","Room gone");
                 state.addProperty("roomId", id);
+                state.addProperty("joinCode", r.getString(6));
                 state.addProperty("version", r.getLong(5));
                 state.addProperty("status", r.getString(1));
                 state.addProperty("type", "CLOSED".equals(r.getString(1)) ? "roomClosed" : type);
@@ -134,16 +135,25 @@ public final class RoomSocket {
             }
         }
         try (var p = c.prepareStatement("""
-            SELECT q.queue_id AS queueId,s.title,s.artist,s.spotify_uri AS spotifyUri
+            SELECT q.queue_id AS queueId,s.title,s.artist,s.spotify_uri AS spotifyUri,s.album_art_url AS albumArtUrl,
+                   s.duration_ms AS durationMs,
+                   COALESCE(ROUND(UNIX_TIMESTAMP(q.playback_started_at)*1000),0) AS startedMs
             FROM queue_entries q JOIN songs s USING(song_id)
             WHERE q.room_id=? AND q.playback_status='PLAYING'
             """)) {
-            var songs = rows(p);
+            var songs = rows(p, id);
             var current = songs.isEmpty() ? JsonNull.INSTANCE : songs.get(0);
             state.add("currentSong", current);
             var playback = new JsonObject();
             playback.add("currentQueueId", current.isJsonNull() ? JsonNull.INSTANCE : current.getAsJsonObject().get("queueId"));
-            playback.addProperty("paused", runtime.host.isPaused(id) || !"ACTIVE".equals(state.get("status").getAsString()));
+            boolean paused = runtime.host.isPaused(id) || !"ACTIVE".equals(state.get("status").getAsString());
+            playback.addProperty("paused", paused);
+            if (!current.isJsonNull()) {
+                var song = current.getAsJsonObject();
+                Integer host = state.get("hostUserId").isJsonNull() ? null : state.get("hostUserId").getAsInt();
+                playback.addProperty("progressMs", runtime.currentProgress(id, song.get("queueId").getAsInt(),
+                        host, song.remove("startedMs").getAsLong(), song.get("durationMs").getAsInt(), paused));
+            }
             state.add("playback", playback);
         }
         try (var p = c.prepareStatement("""
@@ -153,11 +163,19 @@ public final class RoomSocket {
             FROM room_memberships m LEFT JOIN users u USING(user_id)
             LEFT JOIN guest_sessions g USING(guest_id) WHERE m.room_id=? AND m.left_at IS NULL
             ORDER BY m.membership_id
-            """)) { state.add("members", rows(p)); }
+            """)) {
+            var members = rows(p, id);
+            for (var member : members) {
+                var row = member.getAsJsonObject();
+                row.addProperty("isHost", !row.get("userId").isJsonNull()
+                        && row.get("userId").equals(state.get("hostUserId")));
+            }
+            state.add("members", members);
+        }
         return state;
     }
 
-    private JsonArray rows(PreparedStatement p) throws SQLException {
+    private static JsonArray rows(PreparedStatement p, int id) throws SQLException {
         var out = new JsonArray();
         p.setInt(1, id);
         try (var r = p.executeQuery()) {
@@ -165,7 +183,8 @@ public final class RoomSocket {
             while (r.next()) {
                 var row = new JsonObject();
                 for (int i=1; i<=meta.getColumnCount(); i++)
-                    row.add(meta.getColumnLabel(i), JSON.toJsonTree(r.getObject(i)));
+                    row.add(meta.getColumnLabel(i), "spotifyEligible".equals(meta.getColumnLabel(i))
+                            ? new JsonPrimitive(r.getBoolean(i)) : JSON.toJsonTree(r.getObject(i)));
                 out.add(row);
             }
         }
