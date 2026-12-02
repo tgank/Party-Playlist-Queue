@@ -71,6 +71,7 @@ public final class RoomRuntime implements ServletContextListener {
     }
 
     public HostService host() { return host; }
+    public QueueService queue() { return queue; }
 
     @Override public void contextInitialized(ServletContextEvent event) {
         var context = event.getServletContext();

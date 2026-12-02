@@ -25,6 +25,7 @@ public final class RoomServlet extends BaseApiServlet {
     private record MemberBody(Integer memberId) {}
     private record PlaybackBody(String action, Integer queueId) {}
     private record SettingsBody(Integer maxWaitMinutes) {}
+    private record QueueMoveBody(Integer queueId, Integer targetId, Boolean before) {}
 
     @Override
     protected void service(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -68,6 +69,15 @@ public final class RoomServlet extends BaseApiServlet {
                 }
                 case "GET qr" -> sendQr(request, response, rooms.currentRoom(id, actor));
                 case "GET summary" -> sendJson(response, 200, rooms.summary(id, actor));
+                case "PUT queue/order" -> {
+                    var body = readJson(request, response, QueueMoveBody.class);
+                    if (body == null) return;
+                    if (body.queueId() == null || body.targetId() == null || body.before() == null) {
+                        throw new QueueException(400, "INVALID_MOVE", "Choose a song and where to move it.");
+                    }
+                    sendJson(response, 200, runtime.queue().moveSong(id, actor, body.queueId(), body.targetId(), body.before()));
+                }
+                case "DELETE queue/order" -> sendJson(response, 200, runtime.queue().resetOrder(id, actor));
                 case "POST leave" -> sendJson(response, 200, rooms.leave(id, actor));
                 case "POST close" -> sendJson(response, 200, rooms.close(id, requireUser(user)));
                 case "POST playback" -> {

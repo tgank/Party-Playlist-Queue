@@ -23,6 +23,7 @@
     let lastHost = initial.hostUserId;
     let playback = null;
     let navigate = false;
+    let canReorder = false;
 
     upgrade.href = "register.html?code=" + encodeURIComponent(code);
     upgrade.hidden = Boolean(me.userId);
@@ -57,6 +58,7 @@
       if (host && lastHost !== state.hostUserId) HostControls.announceNewHost(host.displayName);
       lastHost = state.hostUserId;
       end.hidden = me.userId == null || me.userId !== state.hostUserId;
+      canReorder = !end.hidden && state.status === "ACTIVE";
       get("room-members").replaceChildren(...state.members.map(member => {
         const li = document.createElement("li");
         const label = document.createElement("span");
@@ -89,6 +91,7 @@
 
     const queue = PartyQueue.createQueueUI({ roomId, contextPath: UpNext.contextPath, csrfToken: UpNext.csrf,
       container: get("upcoming-queue"), announcement: get("queue-announcement"),
+      canReorder: () => canReorder, resetOrderButton: get("reset-queue-order"),
       onRoomState: renderRoom, decorateRow: HostControls.decorateQueueRow,
       onAccessEnded: async () => {
         try {

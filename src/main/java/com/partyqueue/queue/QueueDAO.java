@@ -39,6 +39,40 @@ public final class QueueDAO {
         }
     }
 
+    void requireHost(Connection c, int roomId, Participant actor) throws SQLException {
+        try (var p = c.prepareStatement("SELECT host_user_id FROM rooms WHERE room_id=? AND status='ACTIVE'")) {
+            p.setInt(1, roomId);
+            try (var rows = p.executeQuery()) {
+                if (actor.userId() != null && rows.next() && actor.userId().equals(rows.getObject(1, Integer.class))) return;
+            }
+        }
+        throw new QueueService.QueueException(403, "NOT_HOST", "Only the current host can reorder the queue.");
+    }
+
+    void setHostOrder(Connection c, int roomId, List<Integer> order) throws SQLException {
+        try (var p = c.prepareStatement("""
+                UPDATE queue_entries SET host_position=? WHERE room_id=? AND queue_id=? AND playback_status='QUEUED'
+                """)) {
+            for (int i = 0; i < order.size(); i++) {
+                p.setInt(1, i + 1);
+                p.setInt(2, roomId);
+                p.setInt(3, order.get(i));
+                p.addBatch();
+            }
+            p.executeBatch();
+        }
+    }
+
+    boolean clearHostOrder(Connection c, int roomId) throws SQLException {
+        try (var p = c.prepareStatement("""
+                UPDATE queue_entries SET host_position=NULL
+                WHERE room_id=? AND playback_status='QUEUED' AND host_position IS NOT NULL
+                """)) {
+            p.setInt(1, roomId);
+            return p.executeUpdate() > 0;
+        }
+    }
+
     private static void bindActor(PreparedStatement p, int index, Participant actor) throws SQLException {
         if (actor.userId() != null) p.setInt(index, actor.userId());
         else p.setString(index, actor.guestId());
@@ -72,7 +106,8 @@ public final class QueueDAO {
                             r.getString("album_art_url"), r.getInt("duration_ms"), owner,
                             r.getString("added_by_name"),
                             r.getTimestamp("added_at", Calendar.getInstance(TimeZone.getTimeZone("UTC"))).toInstant(),
-                            r.getString("playback_status"), r.getInt("vote_count"), r.getBoolean("viewer_upvoted")));
+                            r.getString("playback_status"), r.getInt("vote_count"), r.getBoolean("viewer_upvoted"),
+                            r.getObject("host_position", Integer.class)));
                 }
                 return entries;
             }

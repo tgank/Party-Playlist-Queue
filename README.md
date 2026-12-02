@@ -4,6 +4,8 @@ UpNext is a CSCI 201 Team 4 web app. A Spotify-connected host creates a room, an
 
 Queue entries display when they were added in each viewer's local time. The current host can select **Make host** next to another signed-in member in the room. That member must connect Spotify Premium and can then control playback on their own Spotify device.
 
+Hosts can reorder upcoming songs in UpNext by dragging the handle or using the arrow buttons. UpNext controls which track plays next on Spotify. Manual order applies to the songs already in the queue, while new songs are ranked automatically behind them. Songs at the maximum wait limit still take priority. Select **Restore vote ranking** to return the whole queue to automatic ordering.
+
 ## Build
 
 Use JDK 17 or newer and Maven 3.9 or newer. The build targets Java 17.
@@ -34,7 +36,7 @@ Deploy `target/PartyPlaylistQueue.war` with Apache Tomcat 10.1. The WAR contains
 4. Copy the WAR to `$CATALINA_BASE/webapps` and start Tomcat. Open [the application](http://127.0.0.1:8080/PartyPlaylistQueue/). For a different port or public HTTPS deployment, update both the Tomcat context and Spotify Dashboard callback. Use HTTPS and Secure cookies for public deployments. Keep a single JVM to share the in-memory room locks and live connection registry.
 5. Run `mysql -u partyqueue_app -p < database/verify.sql`. Register, log in, connect Spotify, and start a room. Join as a guest from a private window and confirm that queue updates appear in both windows. End the room and check the summaries.
 
-Keep the populated Tomcat context outside source control. Use `database/schema.sql` for fresh setups only. The connection pool uses UTC.
+Keep the populated Tomcat context outside source control. Use `database/schema.sql` for fresh setups only. Before updating an existing installation that predates manual queue ordering, apply [the host-order migration](database/migrations/001-host-queue-order.sql) once to its existing database. The connection pool uses UTC.
 
 ## Cloud hosting
 

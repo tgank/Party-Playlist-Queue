@@ -99,7 +99,22 @@ public final class QueueMySqlTest {
             for (int i = 0; i < 10; i++) toggles.add(pool.submit(() -> { service.toggleVote(room, first, bob); return null; }));
             for (Future<?> future : toggles) future.get(10, TimeUnit.SECONDS);
             check(votes(service, room, first, bob) == 1, "Ten concurrent toggles cancel; guest vote remains");
+            int second = ar.queueId();
+            expect("NOT_HOST", () -> service.moveSong(room, bob, second, first, true));
+            expect("NOT_HOST", () -> service.resetOrder(room, guest));
+            check(service.moveSong(room, alice, second, first, true).queue().get(0).queueId() == second,
+                    "The host can move a song before another");
+            service.setVote(room, first, bob, true);
+            check(service.getQueue(room, guest).queue().get(0).queueId() == second,
+                    "Everyone sees the host order even after more votes");
+            insert(c, "UPDATE queue_entries SET added_at=UTC_TIMESTAMP(3)-INTERVAL 30 MINUTE WHERE queue_id=?", first);
+            check(service.getQueue(room, guest).queue().get(0).queueId() == first,
+                    "Maximum wait still takes precedence");
+            expect("MAX_WAIT_PRIORITY", () -> service.moveSong(room, alice, second, first, true));
+            check(service.resetOrder(room, alice).queue().stream().noneMatch(QueueService.EntryView::hostOrdered),
+                    "The host can restore automatic ranking");
             insert(c, "UPDATE queue_entries SET playback_status='PLAYING' WHERE queue_id=?", first);
+            expect("NOT_QUEUED", () -> service.moveSong(room, alice, second, first, true));
             expect("NOT_QUEUED", () -> service.setVote(room, first, bob, true));
             check(service.getQueue(room, alice).queue().size() == 1, "Playing entry excluded");
             insert(c, "UPDATE rooms SET is_active=FALSE,status='CLOSED',closed_at=UTC_TIMESTAMP(3) WHERE room_id=?", room);

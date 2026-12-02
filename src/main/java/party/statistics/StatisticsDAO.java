@@ -180,7 +180,7 @@ public class StatisticsDAO {
                    s.artist, s.album_art_url, s.duration_ms,
                    q.added_by_user_id, q.added_by_guest_id,
                    COALESCE(u.username, g.display_name) AS added_by_name,
-                   q.added_at, q.playback_status,
+                   q.added_at, q.playback_status, q.host_position,
                    (SELECT COUNT(*) FROM votes v
                     WHERE v.queue_id = q.queue_id) AS vote_count,
                    EXISTS(SELECT 1 FROM votes mine
@@ -224,7 +224,8 @@ public class StatisticsDAO {
                         addedAt.toInstant(ZoneOffset.UTC),
                         rs.getString("playback_status"),
                         rs.getInt("vote_count"),
-                        rs.getBoolean("viewer_upvoted")
+                        rs.getBoolean("viewer_upvoted"),
+                        rs.getObject("host_position", Integer.class)
                     ));
                 }
             }
