@@ -38,11 +38,20 @@ public class SpotifyAuthServlet extends BaseApiServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String path = request.getPathInfo() == null ? "" : request.getPathInfo();
-        switch (path) {
-            case "/connect" -> connect(request, response);
-            case "/callback" -> callback(request, response);
-            case "/status" -> status(request, response);
-            default -> sendError(response, 404, "NOT_FOUND", "Unknown Spotify endpoint.");
+        try {
+            switch (path) {
+                case "/connect" -> connect(request, response);
+                case "/callback" -> callback(request, response);
+                case "/status" -> status(request, response);
+                default -> sendError(response, 404, "NOT_FOUND", "Unknown Spotify endpoint.");
+            }
+        } catch (IllegalStateException e) {
+            log("Spotify configuration unavailable", e);
+            if ("/status".equals(path)) {
+                sendError(response, 503, "SPOTIFY_UNAVAILABLE", "Spotify is unavailable on this server.");
+            } else {
+                sendPage(response, 503, "Spotify is unavailable on this server. Ask the administrator to check its configuration.");
+            }
         }
     }
 
@@ -58,7 +67,7 @@ public class SpotifyAuthServlet extends BaseApiServlet {
         if (session == null) {
             // Usually a localhost vs 127.0.0.1 mix-up: the session cookie belongs to the other host name.
             sendPage(response, 400, "Your session was lost while connecting Spotify. "
-                + "Open the app at http://127.0.0.1:8080/PartyPlaylistQueue/ (not localhost) and try again.");
+                + "Open UpNext at the same origin as the configured Spotify callback. For local testing, use 127.0.0.1 consistently.");
             return;
         }
         SpotifyAuthService auth = new SpotifyAuthService(client());
@@ -112,10 +121,10 @@ public class SpotifyAuthServlet extends BaseApiServlet {
         PrintWriter out = response.getWriter();
         out.println("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\">"
             + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            + "<title>Spotify connection</title><link rel=\"stylesheet\" href=\"../../style.css\"></head>"
-            + "<body><main class=\"card\" role=\"alert\"><h1>Couldn't connect Spotify</h1>"
+            + "<title>Spotify connection</title><link rel=\"stylesheet\" href=\"../../css/style.css\"></head>"
+            + "<body><main class=\"card page-container\" role=\"alert\"><h1>Couldn't connect Spotify</h1>"
             + "<p>" + escape(message) + "</p>"
-            + "<p><a class=\"button\" href=\"../../menu.html\">Back to Menu</a></p>"
+            + "<p><a class=\"btn-secondary\" href=\"../../menu.html\">Back to Menu</a></p>"
             + "</main></body></html>");
         out.flush();
     }

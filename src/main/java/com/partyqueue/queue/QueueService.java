@@ -11,6 +11,7 @@ import java.util.function.IntConsumer;
 public final class QueueService {
     private static final ConcurrentHashMap<Integer, ReentrantLock> LOCKS = new ConcurrentHashMap<>();
     private static final System.Logger LOG = System.getLogger(QueueService.class.getName());
+    private static final Comparator<Integer> HOST_POSITION = Comparator.nullsLast(Comparator.naturalOrder());
     private final QueueDAO dao;
     private final Clock clock;
     private final IntConsumer publishRoomState;
@@ -35,7 +36,7 @@ public final class QueueService {
     public record EntryView(int queueId, int songId, String spotifyUri, String title,
             String artist, String albumArtUrl, int durationMs, String addedByName,
             String addedAt, int voteCount, boolean upvoted, boolean ownSong,
-            long score, boolean overdue) { }
+            long score, boolean overdue, boolean hostOrdered) { }
     public record Snapshot(int roomId, int maxWaitMinutes, List<EntryView> queue) { }
     public record Result(String outcome, int queueId, Snapshot state) { }
 
@@ -52,6 +53,7 @@ public final class QueueService {
         }
         ranked.sort((a, b) -> {
             int cmp = Boolean.compare(b.overdue(), a.overdue());
+            if (cmp == 0) cmp = HOST_POSITION.compare(a.entry().hostPosition(), b.entry().hostPosition());
             if (cmp == 0 && !a.overdue()) cmp = Long.compare(b.score(), a.score());
             if (cmp == 0) cmp = a.entry().addedAt().compareTo(b.entry().addedAt());
             if (cmp == 0) cmp = Integer.compare(a.entry().queueId(), b.entry().queueId());
@@ -62,6 +64,45 @@ public final class QueueService {
 
     public Snapshot getQueue(int roomId, Participant actor) throws SQLException {
         return transact(roomId, actor, (c, maxWait) -> snapshot(c, roomId, maxWait, actor));
+    }
+
+    public Snapshot moveSong(int roomId, Participant actor, int queueId, int targetId, boolean before)
+            throws SQLException {
+        if (queueId <= 0 || targetId <= 0 || queueId == targetId) {
+            throw new QueueException(400, "INVALID_MOVE", "Choose two different upcoming songs.");
+        }
+        Snapshot result = transact(roomId, actor, (c, maxWait) -> {
+            dao.requireHost(c, roomId, actor);
+            List<RankedEntry> ranked = rankQueue(dao.listQueued(c, roomId, actor), clock.instant(), maxWait);
+            RankedEntry moving = requireRanked(ranked, queueId);
+            RankedEntry target = requireRanked(ranked, targetId);
+            if (moving.overdue() != target.overdue()) {
+                throw new QueueException(409, "MAX_WAIT_PRIORITY", "Songs that reached maximum wait must stay first.");
+            }
+            List<Integer> order = new ArrayList<>(ranked.stream().map(entry -> entry.entry().queueId()).toList());
+            order.remove(Integer.valueOf(queueId));
+            order.add(order.indexOf(targetId) + (before ? 0 : 1), queueId);
+            dao.setHostOrder(c, roomId, order);
+            dao.touchRoom(c, roomId);
+            return snapshot(c, roomId, maxWait, actor);
+        });
+        publish(roomId);
+        return result;
+    }
+
+    public Snapshot resetOrder(int roomId, Participant actor) throws SQLException {
+        Snapshot result = transact(roomId, actor, (c, maxWait) -> {
+            dao.requireHost(c, roomId, actor);
+            if (dao.clearHostOrder(c, roomId)) dao.touchRoom(c, roomId);
+            return snapshot(c, roomId, maxWait, actor);
+        });
+        publish(roomId);
+        return result;
+    }
+
+    private static RankedEntry requireRanked(List<RankedEntry> ranked, int queueId) {
+        return ranked.stream().filter(entry -> entry.entry().queueId() == queueId).findFirst()
+                .orElseThrow(() -> new QueueException(409, "NOT_QUEUED", "Song is no longer upcoming."));
     }
 
     /** songId is a LOCAL songs.song_id resolved by the team's Spotify/Song service. */
@@ -126,13 +167,14 @@ public final class QueueService {
             throw new QueueException(403, "SELF_VOTE", "You cannot upvote a song you added.");
     }
 
-    private Snapshot snapshot(Connection c, int roomId, int maxWait, Participant viewer) throws SQLException {
+    public Snapshot snapshot(Connection c, int roomId, int maxWait, Participant viewer) throws SQLException {
         List<EntryView> views = rankQueue(dao.listQueued(c, roomId, viewer), clock.instant(), maxWait)
                 .stream().map(r -> {
                     QueueEntry e = r.entry();
                     return new EntryView(e.queueId(), e.songId(), e.spotifyUri(), e.title(), e.artist(),
                             e.albumArtUrl(), e.durationMs(), e.addedByName(), e.addedAt().toString(),
-                            e.voteCount(), e.viewerUpvoted(), viewer.equals(e.addedBy()), r.score(), r.overdue());
+                            e.voteCount(), e.viewerUpvoted(), viewer != null && viewer.equals(e.addedBy()),
+                            r.score(), r.overdue(), e.hostPosition() != null);
                 }).toList();
         return new Snapshot(roomId, maxWait, views);
     }

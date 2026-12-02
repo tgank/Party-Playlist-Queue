@@ -77,6 +77,7 @@ CREATE TABLE queue_entries (
     added_by_user_id INT NULL,
     added_by_guest_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
     added_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    host_position INT UNSIGNED NULL,
     playback_status VARCHAR(10) NOT NULL DEFAULT 'QUEUED',
     playback_started_at DATETIME(3) NULL,
     playback_ended_at DATETIME(3) NULL,

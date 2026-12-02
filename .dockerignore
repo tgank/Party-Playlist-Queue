@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!pom.xml
+!src/
+!src/**
+!deploy/
+!deploy/server.xml
+!deploy/PartyPlaylistQueue.xml
+!deploy/start.sh

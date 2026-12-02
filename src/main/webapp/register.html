@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UpNext — Create Account</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="top-nav">
+        <div class="brand">UPNEXT</div>
+        <nav>
+            <a id="back-to-login" href="login.html" class="nav-link">Back to Log in</a>
+        </nav>
+    </header>
+
+    <main class="container auth-container">
+        <div id="register-error" class="error-banner" role="alert" aria-live="assertive" hidden></div>
+
+        <section class="card card-light single-card" aria-labelledby="register-heading">
+            <h1 id="register-heading">Create an account</h1>
+            <p class="card-subtitle">Save your party stats and host rooms with Spotify Premium.</p>
+
+            <form id="register-form" novalidate>
+                <div class="form-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" name="username" maxlength="50" placeholder="Choose a username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" name="password" placeholder="At least 6 characters" required autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm-password">Confirm password</label>
+                    <input type="password" id="reg-confirm-password" name="confirmPassword" placeholder="Re-enter password" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Register</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/common.js"></script>
+    <script src="js/register.js"></script>
+</body>
+</html>

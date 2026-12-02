@@ -11,4 +11,8 @@
     initialSize="0" maxTotal="20" maxIdle="10" minIdle="0" maxWaitMillis="5000"
     validationQuery="SELECT 1" validationQueryTimeout="3" testOnBorrow="true"
     rollbackOnReturn="true" enableAutoCommitOnReturn="true" />
+  <Environment name="spotify/clientId" type="java.lang.String" value="REPLACE_LOCALLY" override="false" />
+  <Environment name="spotify/clientSecret" type="java.lang.String" value="REPLACE_LOCALLY" override="false" />
+  <Environment name="spotify/redirectUri" type="java.lang.String"
+               value="http://127.0.0.1:8080/PartyPlaylistQueue/api/spotify/callback" override="false" />
 </Context>

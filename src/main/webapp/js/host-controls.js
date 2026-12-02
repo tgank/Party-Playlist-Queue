@@ -182,8 +182,7 @@ const HostControls = (() => {
       const loggedIn = ctx.me.userId != null;
       overlay.claim.hidden = !loggedIn;
       overlay.login.hidden = loggedIn;
-      const back = encodeURIComponent(`room.html?code=${ctx.roomCode}`);
-      overlay.login.href = `login.html?next=${back}`;
+      overlay.login.href = UpNext.loginLink(ctx.roomCode);
     }
   }
 
@@ -202,23 +201,37 @@ const HostControls = (() => {
 
   // Adds a Remove button to a queued song row (host only).
   function decorateQueueRow(row, entry) {
-    if (!isHost() || entry.playbackStatus === "PLAYING") return;
+    if (!isHost() || state.status !== "ACTIVE" || entry.playbackStatus === "PLAYING") return;
     const btn = el("button", { type: "button", class: "host-btn small danger",
       "aria-label": `Remove ${entry.title || "song"} from queue` }, "Remove");
     btn.addEventListener("click", () => run(btn, () => call("DELETE", `queue/${entry.queueId}`)));
     row.appendChild(btn);
   }
 
-  // Adds a Remove button next to each member except the host.
   function decorateMemberRow(row, member) {
-    if (!isHost() || member.userId === state.hostUserId) return;
+    if (!isHost() || state.status !== "ACTIVE" || member.userId === state.hostUserId) return;
+    const actions = el("div", { class: "actions member-actions" });
+    if (member.userId != null) {
+      const transfer = el("button", { type: "button", class: "host-btn small",
+        "aria-label": `Make ${member.displayName} the host` }, "Make host");
+      transfer.addEventListener("click", () => {
+        if (!window.confirm(`Transfer hosting to ${member.displayName}?`)) return;
+        run(transfer, async () => {
+          await UpNext.api(`api/rooms/${ctx.roomId}/host/transfer`, "POST",
+            { memberId: member.membershipId });
+          await ctx.refreshRoom();
+        });
+      });
+      actions.append(transfer);
+    }
     const btn = el("button", { type: "button", class: "host-btn small danger",
       "aria-label": `Remove ${member.displayName} from the room` }, "Remove");
     btn.addEventListener("click", () => {
       if (!window.confirm(`Remove ${member.displayName} from the room?`)) return;
       run(btn, () => call("DELETE", `members/${member.membershipId}`));
     });
-    row.appendChild(btn);
+    actions.append(btn);
+    row.appendChild(actions);
   }
 
   function announceNewHost(displayName) {

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu · UpNext</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/common.js"></script>
+  <script defer src="js/menu.js"></script>
+</head>
+<body>
+  <header class="navbar"><div class="navbar-inner">
+    <a class="brand" href="menu.html">UpNext</a>
+    <nav class="actions" aria-label="Account">
+      <a id="saved-link" href="summary.html" hidden>Saved stats</a>
+      <a id="register-link" href="register.html" hidden>Create account</a>
+      <button id="logout" class="nav-link" type="button" hidden>Log out</button>
+    </nav>
+  </div></header>
+  <main class="page-container">
+    <h1 id="welcome">Rooms</h1>
+    <p id="menu-error" class="error-message" role="alert" hidden></p>
+    <div class="two-column">
+      <section class="card" aria-labelledby="join-heading">
+        <h2 id="join-heading">Join a room</h2>
+        <form id="join-form">
+          <div class="form-group"><label for="join-code">Room code</label>
+            <input id="join-code" autocomplete="off" autocapitalize="none" spellcheck="false"
+                   minlength="6" maxlength="6" pattern="[A-Za-z0-9]{6}" required>
+          </div>
+          <button class="btn-primary" type="submit">Join room</button>
+        </form>
+      </section>
+      <section class="card card-dark" aria-labelledby="host-heading">
+        <h2 id="host-heading">Host a room</h2>
+        <p>Play the room queue from a connected Spotify Premium account.</p>
+        <button id="create-room" class="btn-primary" type="button" hidden>Create room</button>
+        <a id="login-to-host" class="btn-secondary" href="login.html" hidden>Log in to host</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

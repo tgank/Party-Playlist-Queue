@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UpNext — Welcome</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="top-nav">
+        <div class="brand">UPNEXT</div>
+    </header>
+
+    <main class="container auth-container">
+        <section class="hero-header">
+            <h1>Welcome to UpNext</h1>
+            <p>Build a shared queue where votes matter and every song gets a turn.</p>
+        </section>
+
+        <div id="auth-error" class="error-banner" role="alert" aria-live="assertive" hidden></div>
+
+        <div class="split-cards">
+            <!-- Left Panel: Authenticated Login / Register -->
+            <section class="card card-light" aria-labelledby="login-heading">
+                <h2 id="login-heading">Log in or create an account</h2>
+                <form id="login-form" novalidate>
+                    <div class="form-group">
+                        <label for="login-username">Username</label>
+                        <input type="text" id="login-username" name="username" placeholder="Enter username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" name="password" placeholder="Enter password" required autocomplete="current-password">
+                    </div>
+                    <div class="button-row">
+                        <button type="submit" class="btn btn-primary">Log in</button>
+                        <a id="register-link" href="register.html" class="btn btn-outline">Create account</a>
+                    </div>
+                </form>
+                <hr class="divider">
+                <p class="hint-text">Hosting requires Spotify Premium</p>
+            </section>
+
+            <!-- Right Panel: Continue as Guest -->
+            <section class="card card-dark" aria-labelledby="guest-heading">
+                <h2 id="guest-heading">Join as a guest</h2>
+                <p class="card-subtitle">No account needed. Enter a room code and display name.</p>
+                <form id="guest-form" novalidate>
+                    <div class="form-group">
+                        <label for="guest-display-name">Display name</label>
+                        <input type="text" id="guest-display-name" name="displayName" maxlength="50" placeholder="What should people call you?" required>
+                    </div>
+                    <div class="form-group" id="guest-code-group">
+                        <label for="guest-room-code">Room code</label>
+                        <input type="text" id="guest-room-code" name="roomCode" maxlength="6" placeholder="6-character code">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Join room</button>
+                </form>
+                <p class="hint-text">Guests can add and vote, but cannot host.</p>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/common.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

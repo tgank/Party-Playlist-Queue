@@ -9,4 +9,10 @@
 .queue-row button[aria-pressed="true"] { background: #583292; color: white; }
 .queue-row button:disabled { cursor: default; opacity: .65; }
 .queue-row button:focus-visible { outline: 3px solid #a55d00; outline-offset: 3px; }
+.queue-reorder { display: flex; align-items: center; gap: .3rem; }
+.queue-row:has(.queue-reorder) { flex-wrap: wrap; }
+.queue-reorder button { padding: .35rem .55rem; }
+.queue-drag-handle { cursor: grab; padding: .35rem; user-select: none; }
+.queue-drag-handle:active { cursor: grabbing; }
+.queue-row.queue-drop-target { outline: 2px solid #6340a3; }
 @media (max-width: 500px) { .queue-row { align-items: flex-start; flex-direction: column; } }
